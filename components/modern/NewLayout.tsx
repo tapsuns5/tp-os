@@ -2,87 +2,44 @@ import React, { useState, useEffect, useCallback } from "react";
 import { EXPERIENCES, PROJECTS, BIO, getBlogPosts } from "../../constants/data";
 import { BlogPost } from "../../types";
 import BlogPostPage from "../BlogPostPage";
+import { House } from "../icons/house";
+import { User } from "../icons/user";
+import { Folder } from "../icons/folder";
+import { Pen } from "../icons/pen";
+import { Briefcase } from "../icons/briefcase";
+import { ScanSearch } from "../icons/scan-search";
+import { Mail } from "../icons/mail";
+import { Menu } from "../icons/menu";
+import { X } from "../icons/x";
 
 type Tab = "home" | "about" | "projects" | "writing" | "work";
 type Theme = "light" | "dark" | "auto";
 
-const HomeIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-    <polyline points="9 22 9 12 15 12 15 22" />
-  </svg>
-);
-const AboutIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-    <circle cx="12" cy="7" r="4" />
-  </svg>
-);
-const ProjectsIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-  </svg>
-);
-const WritingIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 20h9" />
-    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-  </svg>
-);
-const WorkIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect width="20" height="14" x="2" y="7" rx="2" ry="2" />
-    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-  </svg>
-);
-const VibecheckIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="11" cy="11" r="8" />
-    <path d="m21 21-4.35-4.35" />
-    <line x1="11" y1="8" x2="11" y2="14" />
-    <line x1="8" y1="11" x2="14" y2="11" />
-  </svg>
-);
-const ContactIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-  </svg>
-);
-const MenuIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="4" x2="20" y1="12" y2="12" />
-    <line x1="4" x2="20" y1="6" y2="6" />
-    <line x1="4" x2="20" y1="18" y2="18" />
-  </svg>
-);
-const CloseIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 6 6 18" />
-    <path d="m6 6 12 12" />
-  </svg>
-);
-
-const NAV_ITEMS: { id: Tab; label: string; shortcut: string; icon: React.FC }[] = [
-  { id: "home", label: "Home", shortcut: "1", icon: HomeIcon },
-  { id: "about", label: "About", shortcut: "2", icon: AboutIcon },
-  { id: "projects", label: "Projects", shortcut: "3", icon: ProjectsIcon },
-  { id: "writing", label: "Writing", shortcut: "4", icon: WritingIcon },
-  { id: "work", label: "Work", shortcut: "5", icon: WorkIcon },
+const NAV_ITEMS: { id: Tab; label: string; shortcut: string; icon: React.ElementType }[] = [
+  { id: "home", label: "Home", shortcut: "1", icon: House },
+  { id: "about", label: "About", shortcut: "2", icon: User },
+  { id: "projects", label: "Projects", shortcut: "3", icon: Folder },
+  { id: "writing", label: "Writing", shortcut: "4", icon: Pen },
+  { id: "work", label: "Work", shortcut: "5", icon: Briefcase },
 ];
 
 const RESOURCE_ITEMS: {
   label: string;
   shortcut: string;
   url: string;
-  icon: React.FC;
+  icon: React.ElementType;
 }[] = [
   {
     label: "VibeCheck",
     shortcut: "6",
     url: "https://github.com/tapsuns5/VibeCheck-Scanner",
-    icon: VibecheckIcon,
+    icon: ScanSearch,
   },
 ];
+
+const X_PROFILE_URL = "https://x.com/Tyler_Palmer9";
+const X_USERNAME = new URL(X_PROFILE_URL).pathname.split("/").filter(Boolean)[0] ?? "";
+const X_AVATAR_URL = `https://unavatar.io/x/${X_USERNAME}`;
 
 function getGreeting(): string {
   const h = new Date().getHours();
@@ -138,7 +95,7 @@ function renderBio(bio: string): React.ReactNode[] {
 const NewLayout: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>("home");
   const [theme, setTheme] = useState<Theme>("auto");
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
   const [selectedPost, setSelectedPost] = useState<string | null>(null);
@@ -249,7 +206,7 @@ const NewLayout: React.FC = () => {
                   className={"nav-item " + (activeTab === item.id ? "nav-item-active" : "")}
                   onClick={() => updateTab(item.id)}
                 >
-                  <Icon />
+                  <Icon size={18} />
                   <span>{item.label}</span>
                 </div>
               );
@@ -260,23 +217,33 @@ const NewLayout: React.FC = () => {
               const Icon = item.icon;
               return (
                 <div key={item.label} className="nav-item" onClick={() => window.open(item.url, "_blank")}>
-                  <Icon />
+                  <Icon size={18} />
                   <span>{item.label}</span>
                 </div>
               );
             })}
 
             <div className="nav-divider">Stay in touch</div>
-            <div className="nav-item" onClick={() => { window.location.href = "mailto:tylerpalmer5@gmail.com"; }}>
-              <ContactIcon />
+            <a className="nav-item" href="mailto:yo@tylerpalmer5.com">
+              <Mail size={18} />
               <span>Contact</span>
-            </div>
-            <div className="nav-item" onClick={() => window.open("https://x.com/Tyler_Palmer9", "_blank")}>
-              <img src="/logo-black.png" alt="X" className="w-[18px] h-[18px] x-icon-light" />
-              <img src="/x-icon.png" alt="X" className="w-[18px] h-[18px] x-icon-dark" />
-              <span>Twitter</span>
+            </a>
+            <a className="nav-item" href={X_PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label={`Open @${X_USERNAME} on X`}>
+              <img
+                src={X_AVATAR_URL}
+                alt=""
+                className="w-5 h-5 rounded-full object-cover border"
+                style={{ borderColor: "var(--border)" }}
+                onError={(e) => { e.currentTarget.src = "/profile-pic.png"; }}
+              />
+              <span
+                className="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold"
+                style={{ borderColor: "var(--border)", backgroundColor: "var(--bg)", color: "var(--text)" }}
+              >
+                @{X_USERNAME}
+              </span>
               <span className="ml-auto text-[14px] opacity-50">↗</span>
-            </div>
+            </a>
           </nav>
 
           <div className="pt-4 border-t" style={{ borderColor: "var(--border)" }}>
@@ -299,7 +266,7 @@ const NewLayout: React.FC = () => {
         {isMobile && (
           <header className="h-14 flex items-center px-4 border-b" style={{ borderColor: "var(--border)" }}>
             <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-1" style={{ color: "var(--text-secondary)" }}>
-              {sidebarOpen ? <CloseIcon /> : <MenuIcon />}
+              {sidebarOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </header>
         )}

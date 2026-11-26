@@ -42,3 +42,7 @@ TP-OS is a nostalgic desktop environment built with React and Vite, featuring a 
 1. Deploy the app to static hosting service
    a. Use files generated in `dist` directory
 
+## Credits
+
+- Line icons in `components/icons/` are from [AI Canvas](https://aicanvas.me) and are licensed under the AI Canvas Premium License.
+

@@ -2,6 +2,13 @@ import React, { useState, useEffect } from "react";
 import { EXPERIENCES, PROJECTS, BIO, getBlogPosts } from "../../constants/data";
 import { BlogPost } from "../../types";
 import BlogPostPage from "../BlogPostPage";
+import { House } from "../icons/house";
+import { BookOpen } from "../icons/book-open";
+import { Briefcase } from "../icons/briefcase";
+import { Folder } from "../icons/folder";
+import { Menu } from "../icons/menu";
+import { ChevronLeft } from "../icons/chevron-left";
+import { ExternalLink } from "../icons/external-link";
 
 type ModernTab = "home" | "writing" | "work" | "projects";
 
@@ -109,7 +116,7 @@ const ModernLayout: React.FC = () => {
 
           <nav className="flex-1 space-y-2">
             <NavItem
-              icon={<HomeIcon />}
+              icon={<House size={18} />}
               label="Home"
               isActive={activeTab === "home"}
               onClick={() => {
@@ -119,7 +126,7 @@ const ModernLayout: React.FC = () => {
               expanded={!isMobile || isSidebarOpen}
             />
             <NavItem
-              icon={<WritingIcon />}
+              icon={<BookOpen size={18} />}
               label="Writing"
               isActive={activeTab === "writing"}
               onClick={() => {
@@ -129,7 +136,7 @@ const ModernLayout: React.FC = () => {
               expanded={!isMobile || isSidebarOpen}
             />
             <NavItem
-              icon={<WorkIcon />}
+              icon={<Briefcase size={18} />}
               label="Work"
               isActive={activeTab === "work"}
               onClick={() => {
@@ -139,7 +146,7 @@ const ModernLayout: React.FC = () => {
               expanded={!isMobile || isSidebarOpen}
             />
             <NavItem
-              icon={<ProjectIcon />}
+              icon={<Folder size={18} />}
               label="Projects"
               isActive={activeTab === "projects"}
               onClick={() => {
@@ -194,7 +201,7 @@ const ModernLayout: React.FC = () => {
               onClick={toggleSidebar}
               className="p-2 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors"
             >
-              {isSidebarOpen ? <CloseMenuIcon /> : <MenuIcon />}
+              {isSidebarOpen ? <ChevronLeft size={24} /> : <Menu size={24} />}
             </button>
           )}
 
@@ -237,113 +244,6 @@ const ModernLayout: React.FC = () => {
     </div>
   );
 };
-
-const HomeIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-    <polyline points="9 22 9 12 15 12 15 22" />
-  </svg>
-);
-const WritingIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-  </svg>
-);
-const WorkIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <rect width="20" height="14" x="2" y="7" rx="2" ry="2" />
-    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-  </svg>
-);
-const ProjectIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-  </svg>
-);
-const VibecheckIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <circle cx="11" cy="11" r="8" />
-    <path d="m21 21-4.35-4.35" />
-    <line x1="11" y1="8" x2="11" y2="14" />
-    <line x1="8" y1="11" x2="14" y2="11" />
-  </svg>
-);
-const MenuIcon = () => (
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <line x1="4" x2="20" y1="12" y2="12" />
-    <line x1="4" x2="20" y1="6" y2="6" />
-    <line x1="4" x2="20" y1="18" y2="18" />
-  </svg>
-);
-const CloseMenuIcon = () => (
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="m15 18-6-6 6-6" />
-  </svg>
-);
 
 const NavItem = ({ icon, label, isActive, onClick, expanded }: any) => (
   <button
@@ -998,7 +898,7 @@ const HomeView = ({
         ) : (
           blogPosts
             .slice(0, 3)
-            .map((post) => (
+            .map((post: BlogPost) => (
               <PostCard
                 key={post.id}
                 title={post.title}
@@ -1084,7 +984,7 @@ const WritingView = ({ blogPosts, loadingBlogs, onPostSelect }: any) => {
         {loadingBlogs ? (
           <div className="text-zinc-500">Loading posts...</div>
         ) : (
-          blogPosts.map((post) => (
+          blogPosts.map((post: BlogPost) => (
             <article
               key={post.id}
               className="group cursor-pointer"
@@ -1223,22 +1123,11 @@ const ProjectCard = ({
           )}
         </div>
         {url && (
-          <svg
+          <ExternalLink
             className="text-zinc-700 group-hover:text-white transition-colors cursor-pointer"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            size={20}
             onClick={handleExternalLinkClick}
-          >
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-            <polyline points="15 3 21 3 21 9" />
-            <line x1="10" x2="21" y1="14" y2="3" />
-          </svg>
+          />
         )}
       </div>
       <h3 className="text-2xl text-white font-bold mb-3 group-hover:text-blue-400 transition-colors tracking-tight">

@@ -17,7 +17,7 @@ const SnakeApp: React.FC = () => {
   const gameLoopRef = useRef<number | null>(null);
 
   const getRandomFood = useCallback(() => {
-    let newFood;
+    let newFood: number[];
     while (true) {
       newFood = [
         Math.floor(Math.random() * GRID_SIZE),
