@@ -2,7 +2,7 @@
 import { Project, Experience, BlogPost } from '../types';
 import { getAllBlogPosts } from '../services/blogService';
 
-export const BIO = "Hi I'm [PROFILE_PIC] Tyler Palmer,\n\nI'm a jock turned product builder. I have worked in sports tech, e-commerce, and SaaS for the past 10 years. I am currently a Sr. Product Manager at [TEAMSNAP_ICON]TeamSnap. In my spare time, I build side projects like [SCHEEME_ICON]Scheeme. I am active on [X_ICON], so follow me there. When I am not building, I am running 🏃, playing golf 🏌️, or rooting on my favorite sports teams [MIAMI_LOGO][MIAMI_HEAT_LOGO][MIAMI_DOLPHINS_LOGO][FLORIDA_PANTHERS_LOGO][FLORIDA_MARLINS_LOGO].";
+export const BIO = "Hi I'm [PROFILE_PIC] Tyler Palmer,\n\nI'm a sports junkie and product builder. I have worked in sports tech, e-commerce, and SaaS for the past 10 years. I am currently a Sr. Product Manager at [TEAMSNAP_ICON]TeamSnap. In my spare time, I build side projects like [SCHEEME_ICON]Scheeme. I am active on [X_ICON], so follow me there. When I am not building, I am running 🏃, playing golf 🏌️, or rooting on my favorite sports teams [MIAMI_LOGO][MIAMI_HEAT_LOGO][MIAMI_DOLPHINS_LOGO][FLORIDA_PANTHERS_LOGO][FLORIDA_MARLINS_LOGO].";
 
 export const EXPERIENCES: Experience[] = [
   {
@@ -56,9 +56,9 @@ export const PROJECTS: Project[] = [
   },
   { 
     title: 'Scheeme', 
-    description: 'High-performance pomodoro timer with team sync capabilities via WebSockets.', 
+    description: 'Productivity suite for doers.', 
     year: '2026', 
-    tech: ['Node.js', 'Redis', 'Next.js', 'Typescript', 'TailwindCSS', 'TipTap', 'Hocuspocus', 'ShadcnUI'],
+    tech: ['Next.js', 'TypeScript', 'TailwindCSS', 'ShadcnUI', 'Hono.js'],
     icon: '/scheemeIcon.png',
     iconType: 'image',
     url: 'https://tryscheeme.com',
