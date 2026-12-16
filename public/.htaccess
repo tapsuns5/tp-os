@@ -37,14 +37,21 @@
   Cache-Control max-age=0
 </IfModule>
 
+ErrorDocument 404 /404.html
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # Legacy /blog URLs → /writing
+  RewriteRule ^blog/?$ /writing [R=301,L]
+  RewriteRule ^blog/([^/]+)/?$ /writing/$1/ [R=301,L]
+
+  # Serve the SPA for its client-rendered path routes
+  RewriteRule ^vibecheck/?$ index.html [L]
+  RewriteRule ^(writing|work|projects|home|about)/?$ index.html [L]
 
   # Allow existing files and directories through without rewriting
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
-
-  # Everything else gets the SPA entry point
-  RewriteRule ^ index.html [L]
 </IfModule>

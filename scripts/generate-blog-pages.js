@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.join(__dirname, '..');
 const blogsDir = path.join(rootDir, 'blogs');
-const outputDir = path.join(rootDir, 'dist', 'blog');
+const outputDir = path.join(rootDir, 'dist', 'writing');
 
 // Ensure output directory exists
 if (!fs.existsSync(outputDir)) {
@@ -95,7 +95,9 @@ function generateBlogPostHTML(slug, postData) {
     <meta property="og:title" content="${metadata.title}">
     <meta property="og:description" content="${metadata.excerpt}">
     <meta property="og:type" content="article">
-    <meta property="og:url" content="https://your-domain.com/blog/${slug}.html">
+    <meta property="og:url" content="https://your-domain.com/writing/${slug}/">
+    ${metadata.cover ? `<meta property="og:image" content="${metadata.cover}">` : ''}
+    <link rel="canonical" href="https://your-domain.com/writing/${slug}/">
     
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
@@ -146,6 +148,10 @@ function generateBlogPostHTML(slug, postData) {
         .post-content {
             font-size: 1.1em;
             line-height: 1.8;
+        }
+        .post-content img {
+            max-width: 100%;
+            border-radius: 8px;
         }
         .post-content h1, .post-content h2, .post-content h3 {
             margin-top: 30px;
@@ -201,7 +207,7 @@ function generateBlogPostHTML(slug, postData) {
                 ${metadata.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
             </div>
         </header>
-        
+
         <div class="post-content">
             ${htmlContent}
         </div>
@@ -218,7 +224,8 @@ function generateBlogPostHTML(slug, postData) {
 function generateBlogIndexHTML(posts) {
   const postsHTML = posts.map(post => `
     <article class="post-preview">
-        <h2><a href="${post.slug}.html">${post.metadata.title}</a></h2>
+        ${post.metadata.cover ? `<a href="${post.slug}/"><img class="preview-cover" src="${post.metadata.cover}" alt="${post.metadata.title}"></a>` : ''}
+        <h2><a href="${post.slug}/">${post.metadata.title}</a></h2>
         <p class="post-meta">${post.metadata.date}</p>
         <p class="post-excerpt">${post.metadata.excerpt}</p>
         <div class="post-tags">
@@ -265,6 +272,13 @@ function generateBlogIndexHTML(posts) {
             margin-bottom: 40px;
             padding-bottom: 30px;
             border-bottom: 1px solid #e1e5e9;
+        }
+        .preview-cover {
+            width: 100%;
+            max-height: 320px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
         }
         .post-preview:last-child {
             border-bottom: none;
@@ -349,12 +363,14 @@ async function generateBlogPages() {
       const postData = parseFrontMatter(content);
       posts.push({ slug, ...postData });
       
-      // Generate individual post page
+      // Generate individual post page at /writing/{slug}/ (directory index → clean slug path)
       const html = generateBlogPostHTML(slug, postData);
-      const outputPath = path.join(outputDir, `${slug}.html`);
+      const postDir = path.join(outputDir, slug);
+      fs.mkdirSync(postDir, { recursive: true });
+      const outputPath = path.join(postDir, 'index.html');
       fs.writeFileSync(outputPath, html);
       
-      console.log(`Generated: ${slug}.html`);
+      console.log(`Generated: ${slug}/index.html`);
     }
 
     // Generate blog index page

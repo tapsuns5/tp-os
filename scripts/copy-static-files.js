@@ -8,7 +8,7 @@ const rootDir = path.join(__dirname, '..');
 const publicDir = path.join(rootDir, 'public');
 const distDir = path.join(rootDir, 'dist');
 
-const filesToCopy = ['.htaccess', 'blog/index.html'];
+const filesToCopy = ['.htaccess'];
 
 function ensureDistExists() {
   if (!fs.existsSync(distDir)) {

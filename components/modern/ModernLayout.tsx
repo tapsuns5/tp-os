@@ -12,6 +12,19 @@ import { ExternalLink } from "../icons/external-link";
 
 type ModernTab = "home" | "writing" | "work" | "projects";
 
+const tabFromPath = (pathname: string): ModernTab | null => {
+  if (pathname === "/" || /^\/home\/?$/.test(pathname)) return "home";
+  const match = pathname.match(/^\/(writing|work|projects)\/?$/);
+  return match ? (match[1] as ModernTab) : null;
+};
+
+const pathForTab = (tab: ModernTab): string => (tab === "home" ? "/" : `/${tab}`);
+
+const postSlugFromPath = (pathname: string): string | null => {
+  const match = pathname.match(/^\/blog\/([^/.]+)\/?$/);
+  return match ? decodeURIComponent(match[1]) : null;
+};
+
 const ModernLayout: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ModernTab>("home");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -47,16 +60,38 @@ const ModernLayout: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const tab = urlParams.get("tab");
-    if (
-      tab === "home" ||
-      tab === "writing" ||
-      tab === "work" ||
-      tab === "projects"
-    ) {
-      setActiveTab(tab);
+    const post = postSlugFromPath(window.location.pathname);
+    if (post) {
+      setSelectedPost(post);
+      setActiveTab("writing");
+      return;
     }
+    const tab = tabFromPath(window.location.pathname);
+    if (tab) {
+      setActiveTab(tab);
+      return;
+    }
+    // Legacy ?tab= links still work — normalize to the path route
+    const legacyTab = new URLSearchParams(window.location.search).get("tab");
+    if (
+      legacyTab === "home" ||
+      legacyTab === "writing" ||
+      legacyTab === "work" ||
+      legacyTab === "projects"
+    ) {
+      setActiveTab(legacyTab);
+      window.history.replaceState({}, "", pathForTab(legacyTab));
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const post = postSlugFromPath(window.location.pathname);
+      setSelectedPost(post);
+      setActiveTab(post ? "writing" : (tabFromPath(window.location.pathname) ?? "home"));
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   const toggleSidebar = () => {
@@ -67,9 +102,13 @@ const ModernLayout: React.FC = () => {
 
   const updateTab = (newTab: ModernTab) => {
     setActiveTab(newTab);
-    const url = new URL(window.location.href);
-    url.searchParams.set("tab", newTab);
-    window.history.replaceState({}, "", url);
+    setSelectedPost(null);
+    window.history.pushState({}, "", pathForTab(newTab));
+  };
+
+  const selectPost = (slug: string | null) => {
+    setSelectedPost(slug);
+    window.history.pushState({}, "", slug ? `/blog/${slug}/` : "/writing");
   };
 
   const sidebarBaseClasses =
@@ -214,24 +253,24 @@ const ModernLayout: React.FC = () => {
             {selectedPost ? (
               <BlogPostPage
                 slug={selectedPost}
-                onBack={() => setSelectedPost(null)}
+                onBack={() => selectPost(null)}
               />
             ) : (
               <>
                 {activeTab === "home" && (
                   <HomeView
-                    onAboutClick={() => setActiveTab("writing")}
+                    onAboutClick={() => updateTab("writing")}
                     blogPosts={blogPosts}
                     loadingBlogs={loadingBlogs}
-                    onPostSelect={setSelectedPost}
-                    onViewAll={() => setActiveTab("writing")}
+                    onPostSelect={selectPost}
+                    onViewAll={() => updateTab("writing")}
                   />
                 )}
                 {activeTab === "writing" && (
                   <WritingView
                     blogPosts={blogPosts}
                     loadingBlogs={loadingBlogs}
-                    onPostSelect={setSelectedPost}
+                    onPostSelect={selectPost}
                   />
                 )}
                 {activeTab === "work" && <WorkView />}

@@ -39,6 +39,7 @@ export interface BlogPost {
   excerpt: string;
   content: string;
   tags: string[];
+  coverImage?: string;
 }
 
 export interface GuestbookEntry {

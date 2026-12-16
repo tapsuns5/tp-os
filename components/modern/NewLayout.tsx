@@ -15,6 +15,21 @@ import { X } from "../icons/x";
 type Tab = "home" | "about" | "projects" | "writing" | "work";
 type Theme = "light" | "dark" | "auto";
 
+const TABS: Tab[] = ["home", "about", "projects", "writing", "work"];
+
+const tabFromPath = (pathname: string): Tab | null => {
+  if (pathname === "/" || /^\/home\/?$/.test(pathname)) return "home";
+  const match = pathname.match(/^\/([a-z]+)\/?$/);
+  return match && TABS.includes(match[1] as Tab) ? (match[1] as Tab) : null;
+};
+
+const pathForTab = (tab: Tab): string => (tab === "home" ? "/" : `/${tab}`);
+
+const postSlugFromPath = (pathname: string): string | null => {
+  const match = pathname.match(/^\/writing\/([^/.]+)\/?$/);
+  return match ? decodeURIComponent(match[1]) : null;
+};
+
 const NAV_ITEMS: { id: Tab; label: string; shortcut: string; icon: React.ElementType }[] = [
   { id: "home", label: "Home", shortcut: "1", icon: House },
   { id: "about", label: "About", shortcut: "2", icon: User },
@@ -143,20 +158,46 @@ const NewLayout: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const tab = params.get("tab") as Tab;
-    if (tab && ["home", "about", "projects", "writing", "work"].includes(tab)) {
-      setActiveTab(tab);
+    const post = postSlugFromPath(window.location.pathname);
+    if (post) {
+      setSelectedPost(post);
+      setActiveTab("writing");
+      return;
     }
+    const tab = tabFromPath(window.location.pathname);
+    if (tab) {
+      setActiveTab(tab);
+      return;
+    }
+    // Legacy ?tab= links still work — normalize to the path route
+    const legacyTab = new URLSearchParams(window.location.search).get("tab") as Tab | null;
+    if (legacyTab && TABS.includes(legacyTab)) {
+      setActiveTab(legacyTab);
+      window.history.replaceState({}, "", pathForTab(legacyTab));
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const post = postSlugFromPath(window.location.pathname);
+      setSelectedPost(post);
+      setActiveTab(post ? "writing" : (tabFromPath(window.location.pathname) ?? "home"));
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   const updateTab = useCallback((tab: Tab) => {
     setActiveTab(tab);
     setSelectedPost(null);
     setSidebarOpen(false);
-    const url = new URL(window.location.href);
-    url.searchParams.set("tab", tab);
-    window.history.replaceState({}, "", url);
+    window.history.pushState({}, "", pathForTab(tab));
+  }, []);
+
+  const selectPost = useCallback((slug: string | null) => {
+    setSelectedPost(slug);
+    if (slug) setActiveTab("writing");
+    window.history.pushState({}, "", slug ? `/writing/${slug}/` : "/writing");
   }, []);
 
   useEffect(() => {
@@ -272,16 +313,16 @@ const NewLayout: React.FC = () => {
         )}
 
         <main className="flex-1 overflow-y-auto">
-          <div className="max-w-3xl mx-auto px-6 md:px-10 py-12 md:py-20 pb-24">
+          <div className="max-w-3xl mx-auto px-4 md:px-8 py-8 md:py-12 pb-24">
             {selectedPost ? (
-              <BlogPostPage slug={selectedPost} onBack={() => setSelectedPost(null)} />
+              <BlogPostPage slug={selectedPost} onBack={() => selectPost(null)} />
             ) : (
               <div className="animate-fade-in" key={activeTab}>
                 {activeTab === "home" && (
                   <HomeView
                     blogPosts={blogPosts}
                     loadingBlogs={loadingBlogs}
-                    onPostSelect={setSelectedPost}
+                    onPostSelect={selectPost}
                     onViewAll={(tab: Tab) => updateTab(tab)}
                   />
                 )}
@@ -291,7 +332,7 @@ const NewLayout: React.FC = () => {
                   <WritingView
                     blogPosts={blogPosts}
                     loadingBlogs={loadingBlogs}
-                    onPostSelect={setSelectedPost}
+                    onPostSelect={selectPost}
                   />
                 )}
                 {activeTab === "work" && <WorkView />}
@@ -314,8 +355,14 @@ const HomeView: React.FC<{
 }> = ({ blogPosts, loadingBlogs, onPostSelect, onViewAll }) => (
   <div className="space-y-16">
     <div>
+      <img
+        src="/profile-pic-um.png"
+        alt="Tyler Palmer"
+        className="w-14 h-14 rounded-full object-cover mb-6"
+        style={{ border: "1px solid var(--border)", padding: "3px" }}
+      />
       <p className="text-lg leading-relaxed max-w-xl font-medium" style={{ color: "var(--text)" }}>
-        {renderBio(BIO)}
+        {renderBio(BIO.replace("[PROFILE_PIC] ", ""))}
       </p>
     </div>
 
@@ -381,29 +428,30 @@ const HomeView: React.FC<{
         <h2 className="section-title">Recent Writing</h2>
         <span className="view-all-link" onClick={() => onViewAll("writing")}>View All</span>
       </div>
-      <div className="space-y-3">
+      <ul className="space-y-5">
         {loadingBlogs ? (
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>Loading posts...</p>
+          <li className="text-sm" style={{ color: "var(--text-muted)" }}>Loading posts...</li>
         ) : (
           blogPosts.slice(0, 3).map((post) => (
-            <div
-              key={post.id}
-              className="tile-card flex items-center justify-between"
-              onClick={() => onPostSelect(post.id)}
-            >
-              <div>
-                <div className="flex gap-2 mb-2">
-                  {post.tags.map((t) => (
-                    <span key={t} className="text-[10px] font-medium uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{t}</span>
-                  ))}
+            <li key={post.id}>
+              <div
+                className="group flex items-start justify-between gap-4 cursor-pointer"
+                onClick={() => onPostSelect(post.id)}
+              >
+                <div>
+                  <div className="flex gap-2 mb-1">
+                    {post.tags.map((t) => (
+                      <span key={t} className="text-[10px] font-medium uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{t}</span>
+                    ))}
+                  </div>
+                  <h3 className="text-sm font-semibold transition-opacity group-hover:opacity-70" style={{ color: "var(--text)" }}>{post.title}</h3>
                 </div>
-                <h3 className="text-sm font-semibold" style={{ color: "var(--text)" }}>{post.title}</h3>
+                <span className="text-[11px] font-mono flex-shrink-0" style={{ color: "var(--text-muted)" }}>{post.date}</span>
               </div>
-              <span className="text-[11px] font-mono ml-4 flex-shrink-0" style={{ color: "var(--text-muted)" }}>{post.date}</span>
-            </div>
+            </li>
           ))
         )}
-      </div>
+      </ul>
     </section>
   </div>
 );

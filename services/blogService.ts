@@ -6,6 +6,7 @@ export interface BlogPostMetadata {
   date: string;
   excerpt: string;
   tags: string[];
+  cover?: string;
 }
 
 export const getAllBlogPosts = async (): Promise<BlogPost[]> => {
@@ -89,7 +90,8 @@ const parseMarkdownPost = async (content: string, path: string): Promise<BlogPos
     date: metadata.date,
     excerpt: metadata.excerpt,
     content: htmlContent,
-    tags: metadata.tags
+    tags: metadata.tags,
+    coverImage: metadata.cover
   };
 };
 
@@ -117,6 +119,7 @@ const parseFrontMatter = (frontMatter: string): BlogPostMetadata => {
     title: metadata.title || '',
     date: metadata.date || '',
     excerpt: metadata.excerpt || '',
-    tags: metadata.tags || []
+    tags: metadata.tags || [],
+    cover: (metadata as BlogPostMetadata).cover || ''
   };
 };

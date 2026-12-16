@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/generate-blog-pages.js && node scripts/copy-static-files.js",
+    "build": "node scripts/fetch-scheeme-blogs.js && vite build && node scripts/generate-blog-pages.js && node scripts/copy-static-files.js",
     "preview": "vite preview",
+    "fetch-blog": "node scripts/fetch-scheeme-blogs.js",
     "generate-blog": "node scripts/generate-blog-pages.js"
   },
   "dependencies": {

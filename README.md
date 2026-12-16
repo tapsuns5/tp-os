@@ -37,6 +37,19 @@ TP-OS is a nostalgic desktop environment built with React and Vite, featuring a 
 2. Build the app:
    `npm run build`
 
+`npm run build` first runs `scripts/fetch-scheeme-blogs.js`, which pulls published
+Docs from the Scheeme public API into `blogs/` (then `vite build` + static page
+generation run as usual). Configure via `.env.local`:
+
+- `SCHEEME_API_URL` — defaults to `https://api.scheeme.io`
+- `SCHEEME_API_KEY` — secret key (`scm_sk_...`) with `docs:read` scope and a
+  folder allowlist (Settings → API Keys in Scheeme)
+- `SCHEEME_FOLDER_ID` / `SCHEEME_DOCS_TAG` — optional filters to narrow which
+  synced docs become blog posts
+
+Without `SCHEEME_API_KEY` the sync step is skipped and only local `blogs/*.md`
+files are built.
+
 ## Deploy
 
 1. Deploy the app to static hosting service
