@@ -1,10 +1,19 @@
 
-import { GoogleGenAI, Type } from "@google/genai";
+import type { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY, apiVersion: "v1beta" });
+let aiPromise: Promise<GoogleGenAI> | null = null;
+
+const getAI = () => {
+  aiPromise ??= import("@google/genai").then(
+    ({ GoogleGenAI }) =>
+      new GoogleGenAI({ apiKey: process.env.API_KEY, apiVersion: "v1beta" })
+  );
+  return aiPromise;
+};
 
 export async function askRetroAI(prompt: string, context: string = "") {
   try {
+    const ai = await getAI();
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: `Context: ${context}\n\nUser Question: ${prompt}`,
@@ -22,6 +31,7 @@ export async function askRetroAI(prompt: string, context: string = "") {
 
 export async function getGuestbookAIFeedback(entry: { name: string, message: string }) {
   try {
+    const ai = await getAI();
     const response = await ai.models.generateContent({
         model: 'gemini-3-flash-preview',
         contents: `A new guestbook entry from ${entry.name}: "${entry.message}". Respond with a short, funny retro-style comment on this entry.`,
