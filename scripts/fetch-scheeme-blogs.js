@@ -17,7 +17,6 @@ try {
 const apiUrl = (process.env.SCHEEME_API_URL || 'https://api.scheeme.io').replace(/\/$/, '');
 const apiKey = process.env.SCHEEME_API_KEY;
 const folderId = process.env.SCHEEME_FOLDER_ID;
-const docsTag = process.env.SCHEEME_DOCS_TAG;
 const PAGE_LIMIT = 100;
 const MANAGED_MARKER = 'scheemeId:';
 
@@ -40,7 +39,6 @@ async function listAllDocs() {
   do {
     const params = new URLSearchParams({ limit: String(PAGE_LIMIT) });
     if (folderId) params.set('folderId', folderId);
-    if (docsTag) params.set('tag', docsTag);
     if (cursor) params.set('cursor', cursor);
     const page = await scheemeFetch(`/v1/docs?${params}`);
     docs.push(...page.data);
@@ -158,6 +156,7 @@ async function toMarkdownFile(doc, detail, neededAssets) {
     '---',
     `title: "${escapeFrontMatterValue(doc.title)}"`,
     `date: "${formatDate(doc.createdAt)}"`,
+    `updated: "${doc.updatedAt || ''}"`,
     `excerpt: "${escapeFrontMatterValue(doc.excerpt)}"`,
     `tags: [${tags}]`,
     `cover: "${escapeFrontMatterValue(cover)}"`,

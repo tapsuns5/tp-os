@@ -4,6 +4,7 @@ import { BlogPost } from '../types';
 export interface BlogPostMetadata {
   title: string;
   date: string;
+  updated?: string;
   excerpt: string;
   tags: string[];
   cover?: string;
@@ -88,6 +89,7 @@ const parseMarkdownPost = async (content: string, path: string): Promise<BlogPos
     id: slug,
     title: metadata.title,
     date: metadata.date,
+    updatedAt: metadata.updated || undefined,
     excerpt: metadata.excerpt,
     content: htmlContent,
     tags: metadata.tags,
@@ -107,7 +109,7 @@ const parseFrontMatter = (frontMatter: string): BlogPostMetadata => {
       if (key === 'tags') {
         const tagsMatch = value.match(/^\[(.*)\]$/);
         if (tagsMatch) {
-          metadata.tags = tagsMatch[1].split(',').map(tag => tag.trim().replace(/"/g, ''));
+          metadata.tags = tagsMatch[1].split(',').map(tag => tag.trim().replace(/"/g, '')).filter(Boolean);
         }
       } else {
         (metadata as any)[key] = value.replace(/^["']|["']$/g, '');
@@ -118,6 +120,7 @@ const parseFrontMatter = (frontMatter: string): BlogPostMetadata => {
   return {
     title: metadata.title || '',
     date: metadata.date || '',
+    updated: metadata.updated || '',
     excerpt: metadata.excerpt || '',
     tags: metadata.tags || [],
     cover: (metadata as BlogPostMetadata).cover || ''

@@ -19,7 +19,12 @@ const Taskbar: React.FC<TaskbarProps> = ({ windows, activeWindowId, onAppClick, 
         onClick={() => setStartMenuOpen(!startMenuOpen)}
         className={`retro-border-outset flex items-center gap-1 px-2 py-0.5 h-full font-bold active:retro-border-inset ${startMenuOpen ? 'retro-border-inset' : ''}`}
       >
-        <span className="text-xl">🪟</span>
+        <span className="inline-grid grid-cols-2 grid-rows-2 gap-px w-4 h-4">
+          <span className="bg-[#f25022]" />
+          <span className="bg-[#7fba00]" />
+          <span className="bg-[#00a4ef]" />
+          <span className="bg-[#ffb900]" />
+        </span>
         <span className="text-sm tracking-tight">Start</span>
       </button>
 

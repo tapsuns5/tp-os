@@ -65,7 +65,7 @@ function parseFrontMatter(content) {
       if (key === 'tags') {
         const tagsMatch = value.match(/^\[(.*)\]$/);
         if (tagsMatch) {
-          metadata[key] = tagsMatch[1].split(',').map(tag => tag.trim().replace(/"/g, ''));
+          metadata[key] = tagsMatch[1].split(',').map(tag => tag.trim().replace(/"/g, '')).filter(Boolean);
         }
       } else {
         metadata[key] = value.replace(/^["']|["']$/g, '');
@@ -95,6 +95,7 @@ function generateBlogPostHTML(slug, postData) {
     <meta property="og:title" content="${metadata.title}">
     <meta property="og:description" content="${metadata.excerpt}">
     <meta property="og:type" content="article">
+    ${metadata.updated ? `<meta property="article:modified_time" content="${metadata.updated}">` : ''}
     <meta property="og:url" content="https://your-domain.com/writing/${slug}/">
     ${metadata.cover ? `<meta property="og:image" content="${metadata.cover}">` : ''}
     <link rel="canonical" href="https://your-domain.com/writing/${slug}/">

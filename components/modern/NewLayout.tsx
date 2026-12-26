@@ -107,8 +107,9 @@ function renderBio(bio: string): React.ReactNode[] {
   });
 }
 
-const NewLayout: React.FC = () => {
+const NewLayout: React.FC<{ onSwitchToRetro?: () => void }> = ({ onSwitchToRetro }) => {
   const [activeTab, setActiveTab] = useState<Tab>("home");
+  const [booting, setBooting] = useState(false);
   const [theme, setTheme] = useState<Theme>("auto");
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -288,6 +289,26 @@ const NewLayout: React.FC = () => {
           </nav>
 
           <div className="pt-4 border-t" style={{ borderColor: "var(--border)" }}>
+            {onSwitchToRetro && (
+              <div
+                className={"retro-boot" + (booting ? " retro-boot-on" : "")}
+                role="button"
+                aria-label="Boot into Retro OS"
+                onClick={() => {
+                  if (booting) return;
+                  setBooting(true);
+                  window.setTimeout(onSwitchToRetro, 550);
+                }}
+              >
+                <span className="retro-boot-label">
+                  <span className="retro-boot-crt" />
+                  {booting ? "BOOTING…" : "RETRO OS"}
+                </span>
+                <span className="retro-switch">
+                  <span className="retro-switch-knob" />
+                </span>
+              </div>
+            )}
             <div className="theme-toggle">
               {(["light", "dark", "auto"] as Theme[]).map((t) => (
                 <div
@@ -516,33 +537,82 @@ const WritingView: React.FC<{
   blogPosts: BlogPost[];
   loadingBlogs: boolean;
   onPostSelect: (id: string) => void;
-}> = ({ blogPosts, loadingBlogs, onPostSelect }) => (
-  <div className="space-y-8">
-    <h1 className="text-3xl font-bold" style={{ color: "var(--text)" }}>Writing</h1>
-    <p className="text-sm" style={{ color: "var(--text-secondary)" }}>My thoughts on design, engineering, and everything in between.</p>
+}> = ({ blogPosts, loadingBlogs, onPostSelect }) => {
+  const [activeTag, setActiveTag] = useState<string | null>(null);
+  const allTags = [...new Set(blogPosts.flatMap((p) => p.tags))];
+  const selectedTag = activeTag && allTags.includes(activeTag) ? activeTag : null;
+  const filteredPosts = selectedTag
+    ? blogPosts.filter((p) => p.tags.includes(selectedTag))
+    : blogPosts;
+
+  const tagChipClass =
+    "text-[10px] font-medium px-2 py-0.5 rounded uppercase tracking-wider";
+  const tagChipStyle = (active: boolean): React.CSSProperties => ({
+    background: active ? "#3b82f6" : "var(--bg-hover)",
+    color: active ? "#fff" : "var(--text-muted)",
+  });
+
+  return (
     <div className="space-y-8">
-      {loadingBlogs ? (
-        <p className="text-sm" style={{ color: "var(--text-muted)" }}>Loading posts...</p>
-      ) : (
-        blogPosts.map((post) => (
-          <article key={post.id} className="cursor-pointer group" onClick={() => onPostSelect(post.id)}>
-            <p className="text-[11px] font-mono mb-2 uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{post.date}</p>
-            <h3 className="text-xl font-bold mb-3" style={{ color: "var(--text)" }}>{post.title}</h3>
-            <div className="flex gap-3 mb-3">
-              {post.tags.map((t) => (
-                <span key={t} className="text-[10px] font-medium uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{t}</span>
-              ))}
-            </div>
-            <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{post.excerpt}</p>
-            <div className="mt-3 text-xs font-medium" style={{ color: "#3b82f6" }}>
-              Read article <span className="group-hover:translate-x-1 inline-block transition-transform">→</span>
-            </div>
-          </article>
-        ))
+      <h1 className="text-3xl font-bold" style={{ color: "var(--text)" }}>Writing</h1>
+      <p className="text-sm" style={{ color: "var(--text-secondary)" }}>My thoughts on design, engineering, and everything in between.</p>
+      {allTags.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          <button
+            className={tagChipClass}
+            style={tagChipStyle(selectedTag === null)}
+            onClick={() => setActiveTag(null)}
+          >
+            All
+          </button>
+          {allTags.map((t) => (
+            <button
+              key={t}
+              className={tagChipClass}
+              style={tagChipStyle(selectedTag === t)}
+              onClick={() => setActiveTag(t)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
       )}
+      <div className="space-y-8">
+        {loadingBlogs ? (
+          <p className="text-sm" style={{ color: "var(--text-muted)" }}>Loading posts...</p>
+        ) : (
+          filteredPosts.map((post) => (
+            <article key={post.id} className="cursor-pointer group" onClick={() => onPostSelect(post.id)}>
+              <p className="text-[11px] font-mono mb-2 uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{post.date}</p>
+              <h3 className="text-xl font-bold mb-3" style={{ color: "var(--text)" }}>{post.title}</h3>
+              {post.tags.length > 0 && (
+                <div className="flex gap-2 mb-3">
+                  {post.tags.map((t) => (
+                    <span
+                      key={t}
+                      className={tagChipClass}
+                      style={tagChipStyle(false)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveTag(t);
+                      }}
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{post.excerpt}</p>
+              <div className="mt-3 text-xs font-medium" style={{ color: "#3b82f6" }}>
+                Read article <span className="group-hover:translate-x-1 inline-block transition-transform">→</span>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const WorkView: React.FC = () => (
   <div className="space-y-8">

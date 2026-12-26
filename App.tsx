@@ -21,7 +21,7 @@ const RetroHomeView: React.FC<{ onOpenApp: (id: AppId) => void }> = ({ onOpenApp
       <div className="max-w-8xl mx-auto">
         <div className="flex flex-row max-[640px]:flex-col gap-12 items-start">
           {/* Bio Content on Left */}
-          <div className="retro-border-outset p-8 flex-none w-[600px] max-w-full max-[640px]:w-full">
+          <div className="retro-border-outset bg-[#c0c0c0] p-8 flex-none w-[600px] max-w-full max-[640px]:w-full">
             <div className="flex-1 min-w-0">
               <h1 className="text-4xl font-bold text-blue-900 mb-6">Tyler Palmer</h1>
               <p className="text-lg leading-relaxed text-gray-800 mb-6">
@@ -37,6 +37,15 @@ const RetroHomeView: React.FC<{ onOpenApp: (id: AppId) => void }> = ({ onOpenApp
                             src="/profile-pic-um.png"
                             alt="Profile"
                             className="inline-block w-8 h-8 rounded-full ml-2 align-middle"
+                          />
+                        );
+                      case '[TEAMSNAP_ICON]':
+                        return (
+                          <img
+                            key={index}
+                            src="/teamsnapone.png"
+                            alt="TeamSnap"
+                            className="inline-block w-6 h-6 mx-1 align-middle"
                           />
                         );
                       case '[SCHEEME_ICON]':
@@ -200,7 +209,11 @@ const INITIAL_WINDOWS: Record<AppId, WindowState> = {
 type ViewMode = "retro" | "modern";
 
 
-export default function App() {
+export default function App({
+  onSwitchToModern,
+}: {
+  onSwitchToModern?: () => void;
+}) {
   const [viewMode, setViewMode] = useState<ViewMode>("retro");
   const [windows, setWindows] =
     useState<Record<AppId, WindowState>>(INITIAL_WINDOWS);
@@ -249,12 +262,19 @@ export default function App() {
     }
   }, []);
 
-  const updateViewMode = useCallback((newViewMode: ViewMode) => {
-    setViewMode(newViewMode);
-    const url = new URL(window.location.href);
-    url.searchParams.set("view", newViewMode);
-    window.history.replaceState({}, "", url);
-  }, []);
+  const updateViewMode = useCallback(
+    (newViewMode: ViewMode) => {
+      if (newViewMode === "modern" && onSwitchToModern) {
+        onSwitchToModern();
+        return;
+      }
+      setViewMode(newViewMode);
+      const url = new URL(window.location.href);
+      url.searchParams.set("view", newViewMode);
+      window.history.replaceState({}, "", url);
+    },
+    [onSwitchToModern],
+  );
 
   const toggleViewMode = useCallback(() => {
     const newView = viewMode === "retro" ? "modern" : "retro";
